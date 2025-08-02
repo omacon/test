@@ -134,20 +134,45 @@
             // Function to get all users
             function getUsers() {
                 $.ajax({
-                    url: 'read.php',
+                    url: 'api.php/users',
                     type: 'GET',
+                    dataType: 'json',
                     success: function(response) {
-                        $('#usersTableBody').html(response);
+                        var tableBody = $('#usersTableBody');
+                        tableBody.empty();
+                        if (response.length > 0) {
+                            response.forEach(function(user) {
+                                tableBody.append(
+                                    '<tr>' +
+                                    '<td>' + user.name + '</td>' +
+                                    '<td>' + user.email + '</td>' +
+                                    '<td>' + user.age + '</td>' +
+                                    '<td>' +
+                                    '<button type="button" class="btn btn-primary btn-sm editBtn" data-id="' + user.id + '">Edit</button>' +
+                                    ' <button type="button" class="btn btn-danger btn-sm deleteBtn" data-id="' + user.id + '">Delete</button>' +
+                                    '</td>' +
+                                    '</tr>'
+                                );
+                            });
+                        } else {
+                            tableBody.append('<tr><td colspan="4">No users found</td></tr>');
+                        }
                     }
                 });
             }
 
             // Add user
             $('#addUserBtn').on('click', function() {
+                var userData = {
+                    name: $('#name').val(),
+                    email: $('#email').val(),
+                    age: $('#age').val()
+                };
                 $.ajax({
-                    url: 'create.php',
+                    url: 'api.php/users',
                     type: 'POST',
-                    data: $('#addUserForm').serialize(),
+                    contentType: 'application/json',
+                    data: JSON.stringify(userData),
                     success: function(response) {
                         $('#addUserModal').modal('hide');
                         $('#addUserForm')[0].reset();
@@ -160,9 +185,8 @@
             $(document).on('click', '.editBtn', function() {
                 var userId = $(this).data('id');
                 $.ajax({
-                    url: 'get_user.php', // I'll need to create this file
+                    url: 'api.php/users/' + userId,
                     type: 'GET',
-                    data: { id: userId },
                     dataType: 'json',
                     success: function(response) {
                         $('#editUserId').val(response.id);
@@ -176,10 +200,17 @@
 
             // Update user
             $('#updateUserBtn').on('click', function() {
+                var userId = $('#editUserId').val();
+                var userData = {
+                    name: $('#editName').val(),
+                    email: $('#editEmail').val(),
+                    age: $('#editAge').val()
+                };
                 $.ajax({
-                    url: 'update.php',
-                    type: 'POST',
-                    data: $('#editUserForm').serialize(),
+                    url: 'api.php/users/' + userId,
+                    type: 'PUT',
+                    contentType: 'application/json',
+                    data: JSON.stringify(userData),
                     success: function(response) {
                         $('#editUserModal').modal('hide');
                         getUsers();
@@ -198,9 +229,8 @@
             $('#deleteUserBtn').on('click', function() {
                 var userId = $('#deleteUserId').val();
                 $.ajax({
-                    url: 'delete.php',
-                    type: 'POST',
-                    data: { id: userId },
+                    url: 'api.php/users/' + userId,
+                    type: 'DELETE',
                     success: function(response) {
                         $('#deleteUserModal').modal('hide');
                         getUsers();
