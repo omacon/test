@@ -22,6 +22,7 @@
                         <table id="usersTable" class="table table-bordered table-striped">
                             <thead>
                                 <tr>
+                                    <th>Photo</th>
                                     <th>Name</th>
                                     <th>Email</th>
                                     <th>Age</th>
@@ -59,6 +60,14 @@
                         <div class="mb-3">
                             <label for="age" class="form-label">Age</label>
                             <input type="number" class="form-control" id="age" name="age" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="photo" class="form-label">Photo</label>
+                            <div id="drop-zone" class="border rounded p-5 text-center" style="cursor: pointer;">
+                                <p>Drag and drop a photo here, or click to select one.</p>
+                                <input type="file" class="form-control-file" id="photo" name="photo" accept="image/*" style="display: none;">
+                                <img id="preview" src="" alt="Photo preview" class="img-fluid mt-2" style="display: none;">
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -142,15 +151,61 @@
                 });
             }
 
+            // Drag and drop
+            var dropZone = $('#drop-zone');
+            var photoInput = $('#photo');
+            var preview = $('#preview');
+
+            dropZone.on('click', function() {
+                photoInput.click();
+            });
+
+            dropZone.on('dragover', function(e) {
+                e.preventDefault();
+                dropZone.addClass('border-primary');
+            });
+
+            dropZone.on('dragleave', function(e) {
+                e.preventDefault();
+                dropZone.removeClass('border-primary');
+            });
+
+            dropZone.on('drop', function(e) {
+                e.preventDefault();
+                dropZone.removeClass('border-primary');
+                var file = e.originalEvent.dataTransfer.files[0];
+                photoInput.prop('files', e.originalEvent.dataTransfer.files);
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.attr('src', e.target.result);
+                    preview.show();
+                }
+                reader.readAsDataURL(file);
+            });
+
+            photoInput.on('change', function() {
+                var file = this.files[0];
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.attr('src', e.target.result);
+                    preview.show();
+                }
+                reader.readAsDataURL(file);
+            });
+
             // Add user
             $('#addUserBtn').on('click', function() {
+                var formData = new FormData($('#addUserForm')[0]);
                 $.ajax({
                     url: 'create.php',
                     type: 'POST',
-                    data: $('#addUserForm').serialize(),
+                    data: formData,
+                    processData: false,
+                    contentType: false,
                     success: function(response) {
                         $('#addUserModal').modal('hide');
                         $('#addUserForm')[0].reset();
+                        preview.hide();
                         getUsers();
                     }
                 });

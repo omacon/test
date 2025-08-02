@@ -7,7 +7,8 @@ $sql = "CREATE TABLE IF NOT EXISTS users (
     id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
-    age INT(3) NOT NULL
+    age INT(3) NOT NULL,
+    photo VARCHAR(255) NULL
 )";
 
 if(mysqli_query($link, $sql)){

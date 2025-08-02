@@ -8,6 +8,7 @@ if($result = mysqli_query($link, $sql)){
     if(mysqli_num_rows($result) > 0){
         while($row = mysqli_fetch_array($result)){
             $output .= "<tr>";
+            $output .= '<td><img src="' . $row['photo'] . '" width="50" height="50" class="img-thumbnail rounded-circle"></td>';
             $output .= "<td>" . $row['name'] . "</td>";
             $output .= "<td>" . $row['email'] . "</td>";
             $output .= "<td>" . $row['age'] . "</td>";
@@ -19,7 +20,7 @@ if($result = mysqli_query($link, $sql)){
         }
         mysqli_free_result($result);
     } else{
-        $output .= '<tr><td colspan="4">No users found</td></tr>';
+        $output .= '<tr><td colspan="5">No users found</td></tr>';
     }
 } else{
     $output .= "ERROR: Could not able to execute $sql. " . mysqli_error($link);
