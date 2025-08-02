@@ -1,3 +1,11 @@
+<?php
+session_start();
+
+if(!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true){
+    header("location: login.html");
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,6 +21,7 @@
                     <div class="card-header">
                         <h4>
                             PHP MySQL CRUD App
+                            <a href="logout.php" class="btn btn-danger float-end ms-2">Logout</a>
                             <button type="button" class="btn btn-primary float-end" data-bs-toggle="modal" data-bs-target="#addUserModal">
                                 Add User
                             </button>
@@ -25,6 +34,7 @@
                                     <th>Name</th>
                                     <th>Email</th>
                                     <th>Age</th>
+                                    <th>Username</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -59,6 +69,14 @@
                         <div class="mb-3">
                             <label for="age" class="form-label">Age</label>
                             <input type="number" class="form-control" id="age" name="age" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="username" name="username" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
                         </div>
                     </form>
                 </div>

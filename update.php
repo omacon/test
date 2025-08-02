@@ -1,4 +1,12 @@
 <?php
+session_start();
+
+if(!isset($_SESSION["loggedin"]) || $_SESSION["loggedin"] !== true){
+    header("HTTP/1.1 401 Unauthorized");
+    echo json_encode(["error" => "Unauthorized"]);
+    exit;
+}
+
 require_once "config.php";
 
 if(isset($_POST['id']) && isset($_POST['name']) && isset($_POST['email']) && isset($_POST['age'])){
